@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CARLO SCALPER</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{background:#0f172a;color:#fff;margin:0;padding:12px}.box{max-width:520px;margin:auto}h1{text-align:center;color:#facc15}input{width:100%;padding:12px;margin-top:6px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;margin-top:10px;cursor:pointer}.save{background:#22c55e}.start{background:#facc15}.stop{background:#ef4444;color:#fff}.card{background:#1e293b;border:2px solid #334155;border-radius:12px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.card.active{border-color:#facc15;background:#2d2a0a}.price{font-size:17px;font-weight:bold;color:#22c55e}.cat{color:#facc15;font-weight:bold;margin:18px 0 2px}#status{text-align:center;padding:10px;border-radius:10px;background:#334155;margin-top:12px;font-weight:bold}#log{background:#000;color:#a3e635;padding:10px;border-radius:10px;height:180px;overflow:auto;font-size:12px;margin-top:12px;white-space:pre-wrap}.hidden{display:none}.tradebox{background:#facc15;color:#000;border-radius:12px;padding:12px;margin-top:12px;text-align:center;font-weight:bold}.small{font-size:11px;color:#94a3b8}</style>
+</head><body><div class="box">
+<h1>🔥 CARLO SCALPER</h1><p style="text-align:center;color:#94a3b8;font-size:13px">Vercel + GitHub Mode</p>
+<div id="lockDiv"><input id="accessCode" value="CARLO-2026"><button class="start" onclick="window.unlock()">UNLOCK BOT 🔓</button></div>
+<div id="appDiv" class="hidden">
+<input id="metaapiToken" type="password" placeholder="MetaAPI Token">
+<input id="accountId" type="password" placeholder="Account ID">
+<button class="save" onclick="window.saveKeys()">💾 SAVE KEYS</button>
+<button onclick="window.testOne()" style="background:#8b5cf6;color:#fff">🧪 TEST 1 PAIR - XAUUSD</button>
+<input id="searchBox" placeholder="🔍 Search pair..." oninput="window.filterPairs()">
+<div id="status">🔴 OFFLINE</div>
+<div class="tradebox">YOU ARE TRADING: <span id="curSymbol">XAUUSD</span><br><span style="font-size:22px" id="mainPrice">-- Waiting...</span><br><span style="font-size:12px" id="loadInfo">Press TEST first</span></div>
+<div id="pairsList"></div>
+<button class="start" onclick="window.startBot()">▶ START BOT - LOAD ALL PRICES</button>
+<button class="stop" onclick="window.stopBot()">⏹ STOP BOT</button>
+<button onclick="window.showKeys()" style="background:#334155;color:#fff">👁 SHOW / HIDE KEYS</button>
+<div id="log">Log: Waiting...</div>
+</div></div>
+<script>
+window.ALL=[
+{cat:"⭐ GOLD & SILVER", syms:["XAUUSD","XAGUSD"]},
+{cat:"💱 FOREX MAJORS", syms:["EURUSD","GBPUSD","USDJPY","USDCHF","AUDUSD","USDCAD","NZDUSD"]},
+{cat:"💱 FOREX CROSSES", syms:["EURGBP","EURJPY","GBPJPY","AUDJPY","EURCHF","GBPCHF","AUDCAD","AUDNZD","CADJPY","CHFJPY","EURAUD","EURCAD","EURNZD","GBPAUD","GBPCAD","GBPNZD","NZDJPY","NZDCAD"]},
+{cat:"🌍 EXOTICS", syms:["USDZAR","USDMXN","USDTRY","USDBRL","USDSEK","USDNOK","USDPLN","USDSGD"]},
+{cat:"₿ CRYPTO", syms:["BTCUSD","ETHUSD","LTCUSD","XRPUSD","SOLUSD","DOGEUSD","ADAUSD"]},
+{cat:"📊 INDICES - HEADWAY", syms:["US100","US500","UK100","DE40","JP225","AU200","EU50","US30"]},
+{cat:"🛢️ OIL & GAS", syms:["USOIL","UKOIL","NGAS"]},
+{cat:"🔥 SYNTHETICS - VOLATILITY", syms:["Volatility 10 Index","Volatility 25 Index","Volatility 50 Index","Volatility 75 Index","Volatility 100 Index","Volatility 10 (1s) Index","Volatility 25 (1s) Index","Volatility 50 (1s) Index","Volatility 75 (1s) Index","Volatility 100 (1s) Index"]},
+{cat:"🔥 SYNTHETICS - CRASH / BOOM", syms:["Crash 300 Index","Crash 500 Index","Crash 1000 Index","Boom 300 Index","Boom 500 Index","Boom 1000 Index"]},
+{cat:"🔥 SYNTHETICS - STEP / RANGE / JUMP", syms:["Step Index","Range Break 100 Index","Range Break 200 Index","Jump 10 Index","Jump 25 Index","Jump 50 Index","Jump 75 Index","Jump 100 Index"]}
+];
+window.currentSymbol="XAUUSD"; window.running=false; window.queue=[]; window.qIndex=0;
+window.log=function(m){var l=document.getElementById("log"); l.innerText+="\n"+new Date().toLocaleTimeString()+" - "+m; l.scrollTop=l.scrollHeight;};
+window.unlock=function(){if(document.getElementById("accessCode").value.trim()==="CARLO-2026"){document.getElementById("lockDiv").classList.add("hidden"); document.getElementById("appDiv").classList.remove("hidden"); window.loadKeys(); window.renderPairs(); window.log("Unlocked ✅");} else alert("Wrong Code!");};
+window.saveKeys=function(){localStorage.setItem("carlo_token",document.getElementById("metaapiToken").value.trim()); localStorage.setItem("carlo_account",document.getElementById("accountId").value.trim()); window.log("Keys Saved ✅"); alert("Keys Saved!");};
+window.loadKeys=function(){if(localStorage.getItem("carlo_token"))document.getElementById("metaapiToken").value=localStorage.getItem("carlo_token"); if(localStorage.getItem("carlo_account"))document.getElementById("accountId").value=localStorage.getItem("carlo_account");};
+window.showKeys=function(){["metaapiToken","accountId"].forEach(function(id){var el=document.getElementById(id); el.type=el.type==="password"?"text":"password";});};
+window.renderPairs=function(){var html=""; var search=(document.getElementById("searchBox")?document.getElementById("searchBox").value.toLowerCase():""); window.ALL.forEach(function(g){ var filtered=g.syms.filter(function(s){return s.toLowerCase().includes(search)}); if(filtered.length===0) return; html+="<div class='cat'>"+g.cat+"</div>"; filtered.forEach(function(s){ var id="p_"+s.replace(/[^a-zA-Z0-9]/g,"_"); var active=s===window.currentSymbol?" active":""; html+="<div class='card"+active+"' onclick=\"window.pick('"+s+"')\"><div><b>"+s+"</b><br><span class='small'>Tap to Trade</span></div><div class='price' id='"+id+"'>--</div></div>"; }); }); document.getElementById("pairsList").innerHTML=html;};
+window.filterPairs=function(){window.renderPairs();};
+window.pick=function(s){window.currentSymbol=s; document.getElementById("curSymbol").innerText=s; document.getElementById("mainPrice").innerText="-- Waiting..."; window.renderPairs(); window.log("You picked: "+s); window.fetchOne(s);};
+window.testOne=function(){window.log("🧪 Testing XAUUSD..."); window.fetchOne("XAUUSD");};
+window.fetchOne=function(symbol){
+  var token=document.getElementById("metaapiToken").value.trim(); var acc=document.getElementById("accountId").value.trim();
+  if(!token||!acc){window.log("❌ NO TOKEN OR ACCOUNT"); return;}
+  var url="/api/price?symbol="+encodeURIComponent(symbol)+"&token="+encodeURIComponent(token)+"&account="+encodeURIComponent(acc);
+  fetch(url).then(function(r){return r.text();}).then(function(t){
+    window.log(symbol+" reply: "+t.substring(0,180));
+    try{var d=JSON.parse(t); if(d.bid){ var id="p_"+symbol.replace(/[^a-zA-Z0-9]/g,"_"); var el=document.getElementById(id); if(el) el.innerText=d.bid; if(symbol===window.currentSymbol) document.getElementById("mainPrice").innerText=d.bid; window.log("✅ PRICE OK: "+d.bid); } else if(d.message||d.error){ window.log("⚠️ MetaAPI says: "+(d.message||d.error)); }
+    }catch(e){ window.log("Parse fail"); }
+  }).catch(function(e){ window.log("❌ Proxy fail: "+e.message); });
+};
+window.processQueue=function(){ if(!window.running) return; if(window.qIndex>=window.queue.length){ window.qIndex=0; document.getElementById("loadInfo").innerText="All loaded • Refreshing..."; setTimeout(window.processQueue, 8000); return; } var batch=window.queue.slice(window.qIndex, window.qIndex+3); window.qIndex+=3; document.getElementById("loadInfo").innerText="Loading "+window.qIndex+" / "+window.queue.length+" pairs..."; batch.forEach(function(s){ window.fetchOne(s); }); setTimeout(window.processQueue, 1500); };
+window.startBot=function(){var token=document.getElementById("metaapiToken").value.trim(); var acc=document.getElementById("accountId").value.trim(); if(!token||!acc){alert("Paste Token + Account ID first"); return;} window.running=true; document.getElementById("status").innerText="🟢 ONLINE"; window.log("Bot started"); window.queue=[]; window.ALL.forEach(function(g){g.syms.forEach(function(s){window.queue.push(s)});}); window.qIndex=0; window.fetchOne(window.currentSymbol); window.processQueue();};
+window.stopBot=function(){window.running=false; document.getElementById("status").innerText="🔴 OFFLINE"; window.log("Bot stopped.");};
+</script></body></html>
