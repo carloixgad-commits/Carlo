@@ -55,3 +55,4 @@ window.processQueue=function(){ if(!window.running) return; if(window.qIndex>=wi
 window.startBot=function(){var token=document.getElementById("metaapiToken").value.trim(); var acc=document.getElementById("accountId").value.trim(); if(!token||!acc){alert("Paste Token + Account ID first"); return;} window.running=true; document.getElementById("status").innerText="🟢 ONLINE"; window.log("Bot started"); window.queue=[]; window.ALL.forEach(function(g){g.syms.forEach(function(s){window.queue.push(s)});}); window.qIndex=0; window.fetchOne(window.currentSymbol); window.processQueue();};
 window.stopBot=function(){window.running=false; document.getElementById("status").innerText="🔴 OFFLINE"; window.log("Bot stopped.");};
 </script></body></html>
+
